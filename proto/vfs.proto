@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package clouddrive.vfs.v1;
+
+// 统一虚拟文件系统控制与流式读取接口
+// 预留给 CLI、远程实例桥接及远期 macOS Swift FileProvider 扩展调用
+service VfsService {
+  // 查询运行状态与网关信息
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+
+  // 列出当前已配置的挂载点
+  rpc ListMounts(ListMountsRequest) returns (ListMountsResponse);
+
+  // 列举指定挂载点下的虚拟目录内容
+  rpc ListDir(ListDirRequest) returns (ListDirResponse);
+
+  // 获取单个虚拟节点元信息
+  rpc Stat(StatRequest) returns (StatResponse);
+
+  // 按字节区间流式读取文件内容
+  rpc ReadRange(ReadRangeRequest) returns (stream ReadRangeChunk);
+
+  // 显式范围预读（供播放器/客户端精准申报待预热字节区间）
+  rpc PrefetchFileRanges(PrefetchFileRangesRequest) returns (PrefetchFileRangesReply);
+
+  // 按 hint_id 即时撤销显式范围预读
+  rpc CancelFilePrefetch(CancelFilePrefetchRequest) returns (CancelFilePrefetchReply);
+
+  // 查询当前全部活跃的显式范围预读提示
+  rpc GetActivePrefetchHints(GetActivePrefetchHintsRequest) returns (GetActivePrefetchHintsReply);
+}
+
+enum NodeKind {
+  NODE_KIND_UNSPECIFIED = 0;
+  NODE_KIND_FILE = 1;
+  NODE_KIND_DIRECTORY = 2;
+}
+
+message VfsNodeMessage {
+  string id = 1;
+  string parent_id = 2;
+  string name = 3;
+  NodeKind kind = 4;
+  uint64 size = 5;
+  int64 modified_at_unix = 6;
+  string hash = 7;
+}
+
+message MountSummary {
+  string id = 1;
+  string name = 2;
+  string mount_path = 3;
+  string provider_type = 4;
+  bool enabled = 5;
+}
+
+message GetStatusRequest {}
+
+message GetStatusResponse {
+  string version = 1;
+  uint64 uptime_secs = 2;
+  uint32 active_mounts = 3;
+  uint64 cache_hits = 4;
+  uint64 cache_misses = 5;
+  uint64 bytes_served = 6;
+}
+
+message ListMountsRequest {}
+
+message ListMountsResponse {
+  repeated MountSummary mounts = 1;
+}
+
+message ListDirRequest {
+  string mount_id = 1;
+  string virtual_path = 2;
+  bool force_refresh = 3;
+}
+
+message ListDirResponse {
+  repeated VfsNodeMessage nodes = 1;
+}
+
+message StatRequest {
+  string mount_id = 1;
+  string virtual_path = 2;
+}
+
+message StatResponse {
+  VfsNodeMessage node = 1;
+}
+
+message ReadRangeRequest {
+  string mount_id = 1;
+  string virtual_path = 2;
+  uint64 offset = 3;
+  uint64 length = 4;
+}
+
+message ReadRangeChunk {
+  uint64 offset = 1;
+  bytes data = 2;
+}
+
+message ByteRange {
+  uint64 start = 1;
+  uint64 end = 2;
+}
+
+message PrefetchFileRangesRequest {
+  string mount_id = 1;
+  string virtual_path = 2;
+  repeated ByteRange ranges = 3;
+  uint64 ttl_secs = 4;
+}
+
+message PrefetchFileRangesReply {
+  string hint_id = 1;
+  uint32 accepted_range_count = 2;
+  uint32 rejected_range_count = 3;
+}
+
+message CancelFilePrefetchRequest {
+  string hint_id = 1;
+}
+
+message CancelFilePrefetchReply {
+  bool cancelled = 1;
+}
+
+message GetActivePrefetchHintsRequest {}
+
+message ActivePrefetchHintMessage {
+  string hint_id = 1;
+  string mount_id = 2;
+  string virtual_path = 3;
+  uint32 range_count = 4;
+  int64 expires_at_unix = 5;
+}
+
+message GetActivePrefetchHintsReply {
+  repeated ActivePrefetchHintMessage hints = 1;
+}

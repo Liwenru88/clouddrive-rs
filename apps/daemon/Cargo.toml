@@ -1,0 +1,21 @@
+[package]
+name = "clouddrive-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+gateway.workspace = true
+mime_guess.workspace = true
+mount.workspace = true
+provider-local.workspace = true
+provider-quark.workspace = true
+provider-webdav.workspace = true
+rust-embed.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+vfs-core.workspace = true

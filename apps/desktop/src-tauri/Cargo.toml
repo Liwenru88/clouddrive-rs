@@ -1,0 +1,30 @@
+[package]
+name = "clouddrive-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "clouddrive_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+chrono.workspace = true
+gateway.workspace = true
+libc.workspace = true
+mount.workspace = true
+provider-local.workspace = true
+provider-quark.workspace = true
+provider-webdav.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+vfs-core.workspace = true

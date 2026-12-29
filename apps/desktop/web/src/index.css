@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: var(--cd-canvas);
+  --color-sidebar: var(--cd-sidebar);
+  --color-surface: var(--cd-surface);
+  --color-elevated: var(--cd-elevated);
+  --color-subtle: var(--cd-subtle);
+  --color-border-main: var(--cd-border);
+  --color-border-strong: var(--cd-border-strong);
+  --color-ink-primary: var(--cd-ink-primary);
+  --color-ink-secondary: var(--cd-ink-secondary);
+  --color-ink-muted: var(--cd-ink-muted);
+}
+
+/* 默认深海暗灰 macOS 现代桌面工作台主题（OrbStack / Linear 视觉系） */
+:root,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cd-canvas: #0d1117;
+  --cd-sidebar: #131922;
+  --cd-surface: #18202c;
+  --cd-elevated: #243244;
+  --cd-subtle: #11161f;
+  --cd-border: rgba(148, 163, 184, 0.16);
+  --cd-border-strong: rgba(148, 163, 184, 0.28);
+  --cd-ink-primary: #f1f5f9;
+  --cd-ink-secondary: #cbd5e1;
+  --cd-ink-muted: #94a3b8;
+  --cd-scrollbar-thumb: rgba(148, 163, 184, 0.24);
+  --cd-scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
+}
+
+/* 清爽 macOS 浅色原生主题 */
+html[data-theme="light"] {
+  color-scheme: light;
+  --cd-canvas: #f4f6f9;
+  --cd-sidebar: #eef1f6;
+  --cd-surface: #ffffff;
+  --cd-elevated: #e6ecf4;
+  --cd-subtle: #f1f5f9;
+  --cd-border: rgba(15, 23, 42, 0.1);
+  --cd-border-strong: rgba(15, 23, 42, 0.2);
+  --cd-ink-primary: #0f172a;
+  --cd-ink-secondary: #334155;
+  --cd-ink-muted: #64748b;
+  --cd-scrollbar-thumb: rgba(100, 116, 139, 0.28);
+  --cd-scrollbar-thumb-hover: rgba(100, 116, 139, 0.48);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--cd-canvas);
+  color: var(--cd-ink-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tailwind CSS v4 Preflight 移除了交互元素默认小手光标；在此层统一恢复，同时不覆盖 cursor-col-resize 等工具类 */
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled),
+  summary,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="range"]:not(:disabled),
+  input[type="file"]:not(:disabled),
+  label:has(input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  button[aria-disabled="true"],
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled,
+  input[type="range"]:disabled {
+    cursor: not-allowed;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  a[href] {
+    transition-property: color, background-color, border-color, opacity, box-shadow, transform;
+    transition-duration: 140ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 细腻桌面端自定义滚动条 */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--cd-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cd-scrollbar-thumb-hover);
+}
+
+/* 浅色模式下强化高频语义色的文字对比度，保证浅色与深色模式同样清晰锐利 */
+html[data-theme="light"] .text-sky-400,
+html[data-theme="light"] .text-sky-300 {
+  color: #0284c7;
+}
+html[data-theme="light"] .text-emerald-400 {
+  color: #059669;
+}
+html[data-theme="light"] .text-amber-400,
+html[data-theme="light"] .text-amber-300 {
+  color: #b45309;
+}
+html[data-theme="light"] .text-rose-400,
+html[data-theme="light"] .text-rose-300 {
+  color: #e11d48;
+}
